@@ -3,6 +3,7 @@ package com.admission.crm.service;  // ✅ Service package
 import com.admission.crm.entity.User;  // ✅ Entity package
 import com.admission.crm.repository.UserRepository;  // ✅ Repository package
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;

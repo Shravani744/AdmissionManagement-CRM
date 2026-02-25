@@ -1,10 +1,208 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #4361ee; --secondary: #3f37c9; --success: #2ecc71; --warning: #f39c12; --danger: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; padding-top: 80px; }
+        .stat-card { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08); text-align: center; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-label { color: #6c757d; font-size: 0.9rem; }
+        .progress { height: 10px; border-radius: 5px; }
+        .quota-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eee; }
+        .quota-row:last-child { border-bottom: none; }
+        .badge-quota { padding: 0.3rem 0.8rem; border-radius: 50px; font-size: 0.85rem; }
+        .badge-kcet { background: #e3f2fd; color: #1976d2; }
+        .badge-comedk { background: #e8f5e9; color: #388e3c; }
+        .badge-mgmt { background: #fff3e0; color: #f57c00; }
+        .table th { font-weight: 600; color: #495057; }
+        .status-pending { color: #856404; background: #fff3cd; padding: 0.2rem 0.6rem; border-radius: 4px; }
+        .status-verified { color: #155724; background: #d4edda; padding: 0.2rem 0.6rem; border-radius: 4px; }
+        .view-only-banner { background: linear-gradient(135deg, var(--warning), #e67e22); color: white; padding: 0.5rem; text-align: center; font-weight: 500; }
+    </style>
 </head>
 <body>
-$END$
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<!-- View Only Banner -->
+<div class="view-only-banner">
+    <i class="fas fa-eye me-2"></i>View Only Mode - Management Role
+</div>
+
+<div class="container py-4">
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${stats.totalIntake}">100</div>
+                <div class="stat-label">Total Intake</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value text-success" th:text="${stats.totalAdmitted}">67</div>
+                <div class="stat-label">Admitted</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value text-warning" th:text="${stats.remainingSeats}">33</div>
+                <div class="stat-label">Remaining Seats</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value" th:text="${#strings.replace(#numbers.formatDecimal(stats.fillRate, 1, 1), ',', '')}">67</div>
+                <div class="stat-label">Fill Rate (%)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Quota-wise Status -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fas fa-chart-pie me-2 text-primary"></i>Quota-wise Seat Status
+                </div>
+                <div class="card-body">
+                    <canvas id="quotaChart" height="200"></canvas>
+
+                    <div class="mt-4">
+                        <div class="quota-row" th:each="q : ${quotaStats}">
+                                <span>
+                                    <span class="badge-quota" th:class="'badge-' + ${#strings.toLowerCase(q.quotaType)}"
+                                          th:text="${q.quotaType}"></span>
+                                </span>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="progress flex-grow-1" style="width: 150px;">
+                                    <div class="progress-bar" role="progressbar"
+                                         th:style="'width: ' + (${q.allocated} * 100 / ${q.total}) + '%'"
+                                         th:title="${q.allocated} + ' of ' + ${q.total}"></div>
+                                </div>
+                                <span class="small text-muted" th:text="${q.allocated} + '/' + ${q.total}"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Lists -->
+        <div class="col-lg-6">
+            <!-- Pending Documents -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-file-alt me-2 text-warning"></i>Pending Documents</span>
+                    <span class="badge bg-warning text-dark" th:text="${pendingDocs.size()}">5</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center" th:each="app : ${pendingDocs}">
+                            <div>
+                                <strong th:text="${app.firstName + ' ' + app.lastName}"></strong>
+                                <div class="small text-muted" th:text="${app.quotaType} + ' • ' + ${app.program}"></div>
+                            </div>
+                            <span class="status-pending small" th:text="${app.documentStatus}"></span>
+                        </div>
+                        <div th:if="${#lists.isEmpty(pendingDocs)}" class="list-group-item text-center text-muted py-3">
+                            All documents verified ✓
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Fees -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-credit-card me-2 text-danger"></i>Pending Fees</span>
+                    <span class="badge bg-danger" th:text="${pendingFees.size()}">3</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center" th:each="adm : ${pendingFees}">
+                            <div>
+                                <strong th:text="${adm.applicant.firstName}"></strong>
+                                <div class="small text-muted" th:text="${adm.admissionNumber}"></div>
+                            </div>
+                            <span class="status-pending small">FEE PENDING</span>
+                        </div>
+                        <div th:if="${#lists.isEmpty(pendingFees)}" class="list-group-item text-center text-muted py-3">
+                            All fees paid ✓
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Admissions Table -->
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-white fw-bold">
+            <i class="fas fa-list me-2 text-primary"></i>Recent Admissions
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Admission No</th>
+                        <th>Applicant</th>
+                        <th>Program</th>
+                        <th>Quota</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="adm : ${recentAdmissions}">
+                        <td class="small font-monospace" th:text="${adm.admissionNumber}"></td>
+                        <td th:text="${adm.applicant.firstName + ' ' + adm.applicant.lastName}"></td>
+                        <td th:text="${adm.seatQuota.program.code}"></td>
+                        <td><span class="badge-quota" th:class="'badge-' + ${#strings.toLowerCase(adm.seatQuota.quotaType)}" th:text="${adm.seatQuota.quotaType}"></span></td>
+                        <td>
+                            <span th:if="${adm.feeStatus == 'PAID'}" class="status-verified small">PAID</span>
+                            <span th:unless="${adm.feeStatus == 'PAID'}" class="status-pending small">PENDING</span>
+                        </td>
+                        <td>
+                            <span th:if="${adm.confirmed}" class="status-verified small">CONFIRMED</span>
+                            <span th:unless="${adm.confirmed}" class="status-pending small">PENDING</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Quota Chart
+    const ctx = document.getElementById('quotaChart');
+    if(ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['KCET', 'COMEDK', 'Management'],
+                datasets: [{
+                    data: [[(${kcetFilled})], [(${comedkFilled})], [(${mgmtFilled})]],
+                    backgroundColor: ['#1976d2', '#388e3c', '#f57c00'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+</script>
 </body>
 </html>

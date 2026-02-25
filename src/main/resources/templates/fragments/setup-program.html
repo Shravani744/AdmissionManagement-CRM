@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Program - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4361ee; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; padding-top: 80px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .card-header { background: linear-gradient(135deg, var(--primary), #3f37c9); color: white; border-radius: 15px 15px 0 0 !important; font-weight: 600; }
+        .form-label { font-weight: 500; }
+        .quota-row { background: #f8f9fa; padding: 1rem; border-radius: 10px; margin-bottom: 0.75rem; }
+        .btn-save { background: linear-gradient(135deg, var(--primary), #3f37c9); border: none; padding: 0.75rem 2rem; border-radius: 12px; font-weight: 600; }
+        .quota-total { font-weight: 700; color: var(--primary); }
+        .intake-display { font-size: 1.5rem; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-cog me-2"></i>Setup Program & Quotas
+                </div>
+                <div class="card-body p-4">
+                    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                    <form th:action="@{/admin/setup-program}" th:object="${program}" method="post">
+                        <!-- Program Details -->
+                        <h5 class="mb-3">Program Details</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Program Name *</label>
+                                <input type="text" class="form-control" th:field="*{name}" placeholder="e.g., Computer Science" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Program Code *</label>
+                                <input type="text" class="form-control" th:field="*{code}" placeholder="e.g., CSE" required maxlength="10">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Course Type *</label>
+                                <select class="form-control" th:field="*{courseType}" required>
+                                    <option value="">Select</option>
+                                    <option value="UG">Undergraduate (UG)</option>
+                                    <option value="PG">Postgraduate (PG)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Entry Type *</label>
+                                <select class="form-control" th:field="*{entryType}" required>
+                                    <option value="">Select</option>
+                                    <option value="Regular">Regular</option>
+                                    <option value="Lateral">Lateral Entry</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Intake & Quotas -->
+                        <h5 class="mb-3 mt-4">Seat Matrix & Quotas</h5>
+                        <div class="quota-row">
+                            <label class="form-label">Total Intake *</label>
+                            <input type="number" class="form-control" id="totalIntake" th:field="*{totalIntake}" min="1" max="500" required>
+                            <small class="text-muted">Total seats available for this program</small>
+                        </div>
+
+                        <div class="quota-row">
+                            <label class="form-label">KCET Quota *</label>
+                            <input type="number" class="form-control quota-input" id="kcet" name="kcet" min="0" required>
+                        </div>
+                        <div class="quota-row">
+                            <label class="form-label">COMEDK Quota *</label>
+                            <input type="number" class="form-control quota-input" id="comedk" name="comedk" min="0" required>
+                        </div>
+                        <div class="quota-row">
+                            <label class="form-label">Management Quota *</label>
+                            <input type="number" class="form-control quota-input" id="mgmt" name="mgmt" min="0" required>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Rule:</strong> KCET + COMEDK + Management must equal Total Intake (<span class="intake-display" id="intakeDisplay">0</span>)
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="quota-total">Quota Sum: <span id="quotaSum">0</span></span>
+                            <span id="validationMsg" class="fw-bold"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn-save text-white" id="saveBtn" disabled>
+                                <i class="fas fa-save me-2"></i>Save Program & Quotas
+                            </button>
+                            <a th:href="@{/dashboard}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const intake = document.getElementById('totalIntake');
+    const inputs = document.querySelectorAll('.quota-input');
+    const quotaSum = document.getElementById('quotaSum');
+    const intakeDisplay = document.getElementById('intakeDisplay');
+    const validationMsg = document.getElementById('validationMsg');
+    const saveBtn = document.getElementById('saveBtn');
+
+    function validate() {
+        const sum = Array.from(inputs).reduce((a, b) => a + (parseInt(b.value) || 0), 0);
+        const total = parseInt(intake.value) || 0;
+        quotaSum.textContent = sum;
+        intakeDisplay.textContent = total;
+
+        if(sum === total && total > 0) {
+            validationMsg.textContent = '✓ Quotas match intake';
+            validationMsg.className = 'text-success fw-bold';
+            saveBtn.disabled = false;
+        } else {
+            validationMsg.textContent = `✗ Mismatch: ${sum}/${total}`;
+            validationMsg.className = 'text-danger fw-bold';
+            saveBtn.disabled = true;
+        }
+    }
+
+    intake.addEventListener('input', validate);
+    inputs.forEach(input => input.addEventListener('input', validate));
+</script>
+</body>
+</html>

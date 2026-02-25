@@ -1,10 +1,126 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Admission - Officer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4361ee; --success: #2ecc71; --warning: #f39c12; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; padding-top: 80px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .card-header { background: linear-gradient(135deg, var(--primary), #3f37c9); color: white; border-radius: 15px 15px 0 0 !important; }
+        .admission-number { background: #f0f4ff; border-left: 4px solid var(--primary); padding: 1rem; border-radius: 0 8px 8px 0; font-family: monospace; font-size: 1.1rem; font-weight: 600; }
+        .status-badge { padding: 0.4rem 1rem; border-radius: 50px; font-weight: 500; font-size: 0.9rem; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-paid { background: #d4edda; color: #155724; }
+        .status-verified { background: #d1ecf1; color: #0c5460; }
+        .btn-confirm { background: linear-gradient(135deg, var(--success), #27ae60); border: none; padding: 0.75rem 2rem; border-radius: 12px; font-weight: 600; }
+        .btn-confirm:disabled { background: #ccc; cursor: not-allowed; }
+        .checklist-item { display: flex; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #eee; }
+        .checklist-item:last-child { border-bottom: none; }
+        .check-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 0.75rem; }
+        .check-done { background: var(--success); color: white; }
+        .check-pending { background: #e9ecef; color: #6c757d; }
+    </style>
 </head>
 <body>
-$END$
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-check-circle me-2"></i>Confirm Admission
+                </div>
+                <div class="card-body p-4">
+                    <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                    <!-- Admission Number (Generated) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Admission Number (Immutable)</label>
+                        <div class="admission-number" th:text="${admission.admissionNumber}">INST/2026/UG/CSE/KCET/0001</div>
+                        <small class="text-muted">This number is unique and cannot be changed</small>
+                    </div>
+
+                    <!-- Applicant Details -->
+                    <h5 class="mb-3">Applicant Details</h5>
+                    <div class="row mb-3">
+                        <div class="col-6 text-muted">Name</div>
+                        <div class="col-6 fw-bold" th:text="${admission.applicant.firstName + ' ' + admission.applicant.lastName}"></div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6 text-muted">Quota</div>
+                        <div class="col-6" th:text="${admission.seatQuota.quotaType}"></div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6 text-muted">Program</div>
+                        <div class="col-6" th:text="${admission.seatQuota.program.name}"></div>
+                    </div>
+
+                    <!-- Pre-Confirmation Checklist -->
+                    <h5 class="mb-3 mt-4">Confirmation Checklist</h5>
+
+                    <div class="checklist-item">
+                        <div class="check-icon" th:classappend="${admission.applicant.documentStatus == 'VERIFIED'} ? 'check-done' : 'check-pending'">
+                            <i class="fas" th:class="${admission.applicant.documentStatus == 'VERIFIED'} ? 'fa-check' : 'fa-minus'"></i>
+                        </div>
+                        <div>
+                            <strong>Documents Verified</strong>
+                            <div class="small text-muted" th:text="${admission.applicant.documentStatus}"></div>
+                        </div>
+                    </div>
+
+                    <div class="checklist-item">
+                        <div class="check-icon" th:classappend="${admission.feeStatus == 'PAID'} ? 'check-done' : 'check-pending'">
+                            <i class="fas" th:class="${admission.feeStatus == 'PAID'} ? 'fa-check' : 'fa-minus'"></i>
+                        </div>
+                        <div>
+                            <strong>Fee Status</strong>
+                            <span class="status-badge ms-2" th:class="${admission.feeStatus == 'PAID'} ? 'status-paid' : 'status-pending'"
+                                  th:text="${admission.feeStatus}"></span>
+                        </div>
+                    </div>
+
+                    <!-- Fee Payment Action -->
+                    <div th:if="${admission.feeStatus != 'PAID'}" class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Fee Pending:</strong> Admission can only be confirmed after fee is marked as Paid.
+                        <form th:action="@{/officer/pay-fee/{id}(id=${admission.id})}" method="post" class="mt-2">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-credit-card me-1"></i>Mark Fee as Paid
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Confirm Button -->
+                    <form th:action="@{/officer/confirm/{id}(id=${admission.id})}" method="post" class="mt-4">
+                        <button type="submit" class="btn-confirm text-white w-100"
+                                th:disabled="${admission.feeStatus != 'PAID' || admission.applicant.documentStatus != 'VERIFIED' || admission.confirmed}">
+                            <i class="fas fa-lock me-2"></i>
+                            <span th:if="${admission.confirmed}">Already Confirmed</span>
+                            <span th:unless="${admission.confirmed}">Confirm Admission</span>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <a th:href="@{/dashboard}" class="text-decoration-none text-muted small">← Back to Dashboard</a>
+                    </div>
+
+                    <!-- Rule Reminder -->
+                    <div class="alert alert-info mt-4">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>System Rule:</strong> Admission confirmed ONLY if Fee = Paid AND Documents = Verified
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

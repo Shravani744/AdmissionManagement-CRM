@@ -1,70 +1,46 @@
-package com.admission.crm.entity.model;
+package com.admission.crm.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
+import java.time.LocalDate;
 
 @Entity
+@Table(name = "admissions")
+@Data
 public class Admission {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String admissionNumber;
-    private String quota;
-    private String feeStatus;
-
-    @ManyToOne
-    @JoinColumn(name = "applicant_id")
+    @OneToOne
+    @JoinColumn(name = "applicant_id", nullable = false, unique = true)
     private Applicant applicant;
 
     @ManyToOne
-    @JoinColumn(name = "program_id")
-    private Program program;
+    @JoinColumn(name = "seat_quota_id", nullable = false)
+    private SeatQuota seatQuota;
 
-    public Admission() {
-    }
+    // Admission Number (Unique & Immutable)
+    @Column(unique = true, nullable = false, updatable = false)
+    private String admissionNumber;
 
-    public Long getId() {
-        return id;
-    }
+    // Fee Status
+    @Column(nullable = false, length = 20)
+    private String feeStatus = "PENDING";
 
-    public String getAdmissionNumber() {
-        return admissionNumber;
-    }
+    // Confirmed only if fee paid
+    @Column(nullable = false)
+    private boolean confirmed = false;
 
-    public void setAdmissionNumber(String admissionNumber) {
-        this.admissionNumber = admissionNumber;
-    }
+    private LocalDate admissionDate;
 
-    public String getQuota() {
-        return quota;
-    }
+    private String transactionRef;
 
-    public void setQuota(String quota) {
-        this.quota = quota;
-    }
-
-    public String getFeeStatus() {
-        return feeStatus;
-    }
-
-    public void setFeeStatus(String feeStatus) {
-        this.feeStatus = feeStatus;
-    }
-
-    public Applicant getApplicant() {
-        return applicant;
-    }
-
-    public void setApplicant(Applicant applicant) {
-        this.applicant = applicant;
-    }
-
-    public Program getProgram() {
-        return program;
-    }
-
-    public void setProgram(Program program) {
-        this.program = program;
+    @PrePersist
+    public void prePersist() {
+        if (admissionDate == null) {
+            admissionDate = LocalDate.now();
+        }
     }
 }

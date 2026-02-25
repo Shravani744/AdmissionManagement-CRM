@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Quotas - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #4361ee; --success: #2ecc71; --danger: #e74c3c; --warning: #f39c12; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; padding-top: 80px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .card-header { background: white; border-bottom: 2px solid #f0f0f0; font-weight: 600; color: var(--primary); }
+        .table th { font-weight: 600; color: #495057; }
+        .badge-quota { padding: 0.4rem 0.8rem; border-radius: 50px; font-size: 0.85rem; }
+        .badge-kcet { background: #e3f2fd; color: #1976d2; }
+        .badge-comedk { background: #e8f5e9; color: #388e3c; }
+        .badge-mgmt { background: #fff3e0; color: #f57c00; }
+        .progress { height: 10px; border-radius: 5px; }
+        .btn-edit { background: var(--warning); color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 6px; }
+        .alert-rule { background: #fff3cd; border-left: 4px solid var(--warning); color: #856404; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert-rule d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-exclamation-triangle me-2"></i><strong>Rule:</strong> Quota Sum must equal Total Intake. No overbooking allowed.</span>
+                <a th:href="@{/admin/setup-program}" class="btn btn-sm btn-outline-warning">+ New Program</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-chart-pie me-2"></i>Program Quota Matrix</span>
+            <input type="text" class="form-control form-control-sm" placeholder="Search Program..." style="width: 200px;">
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Program</th>
+                        <th>Intake</th>
+                        <th>KCET</th>
+                        <th>COMEDK</th>
+                        <th>Management</th>
+                        <th>Fill Rate</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <!-- Loop through programs -->
+                    <tr th:each="prog : ${programs}">
+                        <td>
+                            <strong th:text="${prog.name}"></strong><br>
+                            <small class="text-muted" th:text="${prog.code} + ' | ' + ${prog.courseType}"></small>
+                        </td>
+                        <td class="fw-bold" th:text="${prog.totalIntake}"></td>
+
+                        <!-- Quota Columns -->
+                        <td th:each="quota : ${prog.quotas}" th:if="${quota.quotaType == 'KCET'}">
+                            <span class="badge-quota badge-kcet" th:text="${quota.totalSeats}"></span>
+                            <div class="small text-muted" th:text="${quota.allocatedSeats} + ' filled'"></div>
+                        </td>
+                        <td th:each="quota : ${prog.quotas}" th:if="${quota.quotaType == 'COMEDK'}">
+                            <span class="badge-quota badge-comedk" th:text="${quota.totalSeats}"></span>
+                            <div class="small text-muted" th:text="${quota.allocatedSeats} + ' filled'"></div>
+                        </td>
+                        <td th:each="quota : ${prog.quotas}" th:if="${quota.quotaType == 'MANAGEMENT'}">
+                            <span class="badge-quota badge-mgmt" th:text="${quota.totalSeats}"></span>
+                            <div class="small text-muted" th:text="${quota.allocatedSeats} + ' filled'"></div>
+                        </td>
+
+                        <!-- Fill Rate -->
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" role="progressbar"
+                                     th:style="'width: ' + (${prog.admittedCount} * 100 / ${prog.totalIntake}) + '%'"></div>
+                            </div>
+                            <small class="text-muted" th:text="${prog.admittedCount} + '/' + ${prog.totalIntake}"></small>
+                        </td>
+
+                        <td>
+                            <button class="btn btn-sm btn-edit" title="Edit Quotas">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Empty State -->
+                    <tr th:if="${#lists.isEmpty(programs)}">
+                        <td colspan="7" class="text-center py-4 text-muted">No programs configured yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

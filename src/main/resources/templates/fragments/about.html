@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - EduAdmit</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #4361ee; }
+        body { font-family: 'Poppins', sans-serif; background: #f8f9fa; }
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 4rem 0; text-align: center; }
+        .content { padding: 4rem 0; }
+        .feature { background: white; border-radius: 15px; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .feature i { font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<section class="hero">
+    <div class="container">
+        <h1 class="display-5 fw-bold">About EduAdmit</h1>
+        <p class="lead opacity-90">Streamlining College Admissions with Technology</p>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="feature">
+                    <i class="fas fa-bullseye"></i>
+                    <h4>Our Mission</h4>
+                    <p class="text-muted">To provide colleges with a simple, efficient, and rule-compliant admission management system that eliminates quota violations and ensures transparent seat allocation.</p>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <h4>Key Features</h4>
+                    <ul class="text-muted mb-0">
+                        <li>Real-time quota tracking & validation</li>
+                        <li>Immutable admission number generation</li>
+                        <li>Role-based access control (Admin/Officer/Management)</li>
+                        <li>Document & fee status tracking</li>
+                        <li>Basic dashboards for monitoring</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a th:href="@{/contact}" class="btn btn-primary btn-lg rounded-pill px-5">
+                <i class="fas fa-envelope me-2"></i>Get in Touch
+            </a>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -6,11 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class feeService {
+public class FeeService {
 
     private final AdmissionRepository admissionRepo;
 
-    public feeService(AdmissionRepository admissionRepo) {
+    public FeeService(AdmissionRepository admissionRepo) {
         this.admissionRepo = admissionRepo;
     }
 

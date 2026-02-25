@@ -1,7 +1,8 @@
 package com.admission.crm.utility;
 
-import com.admission.model.Admission;
-import com.admission.repository.AdmissionRepository;
+import com.admission.crm.entity.Admission;
+import com.admission.crm.repository.AdmissionRepository;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -14,7 +15,7 @@ import java.time.Year;
  */
 
 @Component
- class AdmissionNumberGenerator {
+public class AdmissionNumberGenerator {
 
     private final AdmissionRepository admissionRepo;
 

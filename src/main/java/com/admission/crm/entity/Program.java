@@ -1,42 +1,65 @@
-
 package com.admission.crm.entity;
-
 import jakarta.persistence.*;
-
+import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.ArrayList;
+import java.util.List;
+import com.admission.crm.entity.Department;
 @Entity
+@Table(name = "programs")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
 public class Program {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String programName;
+    @Column(nullable = false)
+    private String name;
 
-    private int totalIntake;
+    @Column(nullable = false, unique = true, length = 20)
+    private String code;
 
-    private int kcetSeats;
+    @Column(nullable = false)
+    private String courseType; // UG, PG
 
-    private int comedkSeats;
+    @Column(nullable = false)
+    private String entryType; // Regular, Lateral
 
-    private int managementSeats;
+    @Column(nullable = false)
+    private Integer totalIntake;
 
-    public Long getId() {
-        return id;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    @ToString.Exclude
+    private Department department;
+
+    @OneToMany(mappedBy = "program", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
+    @Builder.Default
+    @ToString.Exclude
+    private List<SeatQuota> quotas = new ArrayList<>();
+
+
+    // Validate quota sum equals intake
+    public boolean validateQuotaSum() {
+
+        if (quotas == null || totalIntake == null) {
+            return false;
+        }
+
+        int sum = quotas.stream()
+                .mapToInt(q -> q.getTotalSeats() != null ? q.getTotalSeats() : 0)
+                .sum();
+
+        return sum == totalIntake;
     }
 
-    public int getKcetSeats() {
-        return kcetSeats;
-    }
-
-    public void setKcetSeats(int kcetSeats) {
-        this.kcetSeats = kcetSeats;
-    }
-
-    public int getManagementSeats() {
-        return managementSeats;
-    }
-
-    public void setManagementSeats(int managementSeats) {
-        this.managementSeats = managementSeats;
+    public int getIntake() {
+        return 0;
     }
 }

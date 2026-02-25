@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Footer Fragment</title></head>
+<body>
+<footer th:fragment="footer" class="bg-white border-top py-4 mt-auto">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center text-md-start">
+                <strong class="text-primary"><i class="fas fa-graduation-cap me-2"></i>EduAdmit</strong>
+                <p class="small text-muted mb-0 mt-2">Admission Management & CRM</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="d-flex justify-content-center gap-3">
+                    <a th:href="@{/}" class="text-decoration-none text-muted small"><i class="fas fa-home me-1"></i>Home</a>
+                    <a th:href="@{/about}" class="text-decoration-none text-muted small"><i class="fas fa-info-circle me-1"></i>About</a>
+                    <a th:href="@{/contact}" class="text-decoration-none text-muted small"><i class="fas fa-envelope me-1"></i>Contact</a>
+                    <a th:href="@{/privacy}" class="text-decoration-none text-muted small"><i class="fas fa-shield-alt me-1"></i>Privacy</a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center text-md-end">
+                <div class="d-flex justify-content-center justify-content-md-end gap-2">
+                    <a href="#" class="btn btn-sm btn-light rounded-circle"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="btn btn-sm btn-light rounded-circle"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="btn btn-sm btn-light rounded-circle"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <p class="small text-muted mb-0 mt-2">&copy; 2026 EduAdmit. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>
