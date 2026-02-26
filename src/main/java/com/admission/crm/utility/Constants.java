@@ -1,4 +1,4 @@
-package com.admission.util;
+package com.admission.crm.utility;
 
 public class Constants {
 

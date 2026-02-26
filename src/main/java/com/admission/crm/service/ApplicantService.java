@@ -36,10 +36,15 @@ public class ApplicantService {
         Applicant existingApplicant = applicantRepo.findById(id)
                 .orElseThrow(() -> new RuntimeException("Applicant not found"));
 
-        existingApplicant.setName(applicant.getName());
+        existingApplicant.setFirstName(applicant.getFirstName());
+        existingApplicant.setLastName(applicant.getLastName());
         existingApplicant.setEmail(applicant.getEmail());
         existingApplicant.setPhone(applicant.getPhone());
+        existingApplicant.setCategory(applicant.getCategory());
+        existingApplicant.setEntryType(applicant.getEntryType());
         existingApplicant.setQuotaType(applicant.getQuotaType());
+        existingApplicant.setQualifyingMarks(applicant.getQualifyingMarks());
+        existingApplicant.setAllotmentNumber(applicant.getAllotmentNumber());
         existingApplicant.setDocumentStatus(applicant.getDocumentStatus());
 
         return applicantRepo.save(existingApplicant);
@@ -67,6 +72,6 @@ public class ApplicantService {
     }
 
     public Applicant saveApplicant(Applicant applicant) {
-        return applicant;
+        return applicantRepo.save(applicant);
     }
 }

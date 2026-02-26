@@ -18,12 +18,20 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    // ✅ REGISTER PAGE
     @GetMapping("/register")
     public String showRegisterForm(Model model) {
         model.addAttribute("user", new User());
-        return "public/register";
+        return "register";
     }
 
+    // ✅ LOGIN PAGE (Added Here)
+    @GetMapping("/login-form")
+    public String loginPage() {
+        return "login-form";
+    }
+
+    // ✅ REGISTER PROCESS
     @PostMapping("/register")
     public String registerUser(@ModelAttribute User user,
                                @RequestParam String confirmPassword,
@@ -34,21 +42,21 @@ public class AuthController {
         if (!user.getPassword().equals(confirmPassword)) {
             model.addAttribute("error", "Passwords do not match!");
             model.addAttribute("user", user);
-            return "public/register";
+            return "register";  // ✅ removed public/
         }
 
         // Check username exists
         if (userRepo.existsByUsername(user.getUsername())) {
             model.addAttribute("error", "Username already exists!");
             model.addAttribute("user", user);
-            return "public/register";
+            return "register";  // ✅ removed public/
         }
 
         // Check email exists
         if (userRepo.existsByEmail(user.getEmail())) {
             model.addAttribute("error", "Email already registered!");
             model.addAttribute("user", user);
-            return "public/register";
+            return "register";  // ✅ removed public/
         }
 
         // Encode password

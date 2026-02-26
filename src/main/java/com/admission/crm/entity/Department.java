@@ -18,7 +18,8 @@ public class Department {
     @Column(nullable = false)
     private String name;
 
-    public Throwable getDepartmentName() {
-        return null;
-    }
+    // ✅ ADD THIS (Very Important)
+    @ManyToOne
+    @JoinColumn(name = "campus_id", nullable = false)
+    private Campus campus;
 }

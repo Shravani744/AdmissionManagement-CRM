@@ -4,35 +4,41 @@ import com.admission.crm.entity.Admission;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-@Repository
-public interface AdmissionRepository<Admission> extends JpaRepository<Admission, Long> {
+public interface AdmissionRepository extends JpaRepository<Admission, Long> {
+
+    // Find by admission number
     Optional<Admission> findByAdmissionNumber(String admissionNumber);
 
+    // Count by seat quota
     @Query("SELECT COUNT(a) FROM Admission a WHERE a.seatQuota.id = :quotaId")
     long countBySeatQuotaId(@Param("quotaId") Long quotaId);
 
+    // Count confirmed admissions
     @Query("SELECT COUNT(a) FROM Admission a WHERE a.confirmed = true")
     long countConfirmedAdmissions();
 
+    // Find pending fee
     @Query("SELECT a FROM Admission a WHERE a.feeStatus = 'PENDING'")
-    <Admission>
     List<Admission> findByFeeStatusPending();
 
+    // Find pending documents
     @Query("SELECT a FROM Admission a WHERE a.applicant.documentStatus != 'VERIFIED'")
-    <Admission>
-    List<Admission> findByPendingDocuments();
+    List<Admission> findByPendingDocuments(String pending);
 
-    Collection<Object> findByFeeStatus(String pending);
+    // Find by fee status (dynamic)
+    List<Admission> findByFeeStatus(String feeStatus);
 
-    List<com.admission.crm.entity.Admission> findByDocumentStatus(String pending);
+    // Latest 10 admissions
+    List<Admission> findTop10ByOrderByIdDesc();
 
-    List<com.admission.crm.entity.Admission> findTop10ByOrderByIdDesc();
-
+    // Check admission number exists
     boolean existsByAdmissionNumber(String admissionNumber);
+
+    // ✅ CORRECT: Find admissions by Program ID (through SeatQuota)
+    @Query("SELECT a FROM Admission a WHERE a.seatQuota.program.id = :programId")
+    List<Admission> findByProgramId(@Param("programId") Long programId);
 }

@@ -113,6 +113,6 @@ public class AdmissionService {
      * Get admissions with pending documents
      */
     public List<Admission> getPendingDocumentAdmissions() {
-        return admissionRepo.findByPendingDocuments();
+        return admissionRepo.findByPendingDocuments("PENDING");
     }
 }

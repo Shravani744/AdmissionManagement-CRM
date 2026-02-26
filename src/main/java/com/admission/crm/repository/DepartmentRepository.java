@@ -8,6 +8,6 @@ import java.util.List;
 @Repository
 public interface DepartmentRepository extends JpaRepository<Department, Long> {
 
-    List<Department> findByCampusId(Long campusId);
+    List<Department> findByCampus_Id(Long campusId);
 
 }

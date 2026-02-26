@@ -95,7 +95,7 @@ public class DashboardService {
     }
 
     public List<Admission> getPendingDocumentList() {
-        return admissionRepo.findByDocumentStatus("PENDING");
+        return admissionRepo.findByPendingDocuments("PENDING");
     }
 
     public List<Admission> getRecentAdmissions() {

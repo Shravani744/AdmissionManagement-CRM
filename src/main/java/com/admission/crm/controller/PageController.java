@@ -4,7 +4,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
-class PageController {
+public class PageController {
 
     @GetMapping("/")
     public String home() {
@@ -26,13 +26,4 @@ class PageController {
         return "public/contact";
     }
 
-    @GetMapping("/register")
-    public String register() {
-        return "public/register";
-    }
-
-    @GetMapping("/login-form")
-    public String loginForm() {
-        return "public/login-form";
-    }
 }
